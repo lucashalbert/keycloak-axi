@@ -114,6 +114,15 @@ describe("writes", () => {
     expect(r.out).not.toContain(TOKEN);
   });
 
+  it("--dry-run keeps settings that only look secret (tokenUrl, lifespans) and hides real secrets", async () => {
+    const idp = { alias: "a", providerId: "oidc", config: { clientSecret: "idp-s3cr3t", tokenUrl: "https://idp.test/token" } };
+    const r = await run(["create", "/admin/realms/{realm}/identity-provider/instances", "--body", JSON.stringify(idp), "-n"], env);
+    expect(r.out).toContain('tokenUrl: "https://idp.test/token"');
+    expect(r.out).toContain("clientSecret: <redacted>");
+    expect(r.out).not.toContain("idp-s3cr3t");
+    expect((await run(["set", "/admin/realms/{realm}", "--accessTokenLifespan", "1800", "-n"], env)).out).toContain("accessTokenLifespan: 1800");
+  });
+
   it("sends a JSON body merged from --body and typed field flags; a 201 reports the new id", async () => {
     srv.seen.length = 0;
     const r = await run(["create", "/admin/realms/{realm}/users", "--body", '{"email":"b@x.org","enabled":false}', "--username", "bob", "--enabled", "--notBefore", "5", "--confirm"], env);
@@ -192,5 +201,6 @@ describe("errors", () => {
     expect(r.code).toBe(1);
     expect(r.out).toContain("HTTP_403");
     expect(r.out).toContain("admin role");
+    expect(r.out).not.toContain("HTTP 403 Forbidden"); // Keycloak's generic error body repeats the status line
   });
 });

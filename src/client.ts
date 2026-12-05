@@ -9,6 +9,9 @@ export type Reply = { status: number; message: string; data: unknown; location?:
 
 const TIMEOUT_MS = 30_000;
 const SECRET = /(password|secret|token|credential)|^value$|(^|[-_])key([-_]|$)|key$/i;
+/** Settings named like secrets that are not (`tokenUrl`, `accessTokenLifespan`, `passwordPolicy`, `credentialId`). */
+const NOT_SECRET = /(url|uri|lifespan|timeout|enabled|type|mode|id|policy)$/i;
+const isSecret = (k: string) => SECRET.test(k) && !NOT_SECRET.test(k);
 const REDACTED = "<redacted>";
 
 const form = (wire: Wire) => new URLSearchParams(Object.entries(wire).flatMap(([k, vs]) => vs.map((v) => [k, v]))).toString();
@@ -23,7 +26,7 @@ export function buildRequest(cfg: Config, method: string, path: string, query: W
 }
 
 function redactValue(v: unknown, key = ""): unknown {
-  if (key && SECRET.test(key)) return REDACTED;
+  if (key && isSecret(key)) return REDACTED;
   if (Array.isArray(v)) return v.map((x) => redactValue(x));
   if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, redactValue(x, k)]));
   return v;
@@ -33,7 +36,7 @@ function redactedUrl(raw: string): string {
   const q = raw.indexOf("?");
   if (q < 0) return raw;
   const params = new URLSearchParams(raw.slice(q + 1));
-  for (const [k] of params) if (SECRET.test(k)) params.set(k, REDACTED);
+  for (const [k] of params) if (isSecret(k)) params.set(k, REDACTED);
   return `${raw.slice(0, q)}?${params}`;
 }
 
@@ -83,7 +86,9 @@ function messageOf(r: Raw, data: unknown): string {
   const nested = Array.isArray(j.errors) ? (j.errors as Record<string, unknown>[]).map((e) => e.errorMessage ?? e.message) : [];
   const parts = [r.statusMessage, j.field ? `${j.field}: ${j.errorMessage}` : j.errorMessage, j.error, j.error_description, ...nested];
   if (typeof data === "string" && r.status >= 400) parts.push(data.slice(0, 300));
-  return [...new Set(parts.filter((p) => typeof p === "string" && p.trim()).map((p) => (p as string).trim()))].join("; ");
+  const generic = `HTTP ${r.status} ${r.statusMessage}`; // Keycloak's `{"error":"HTTP 404 Not Found"}` repeats the status line
+  const texts = parts.filter((p): p is string => typeof p === "string" && !!p.trim() && p.trim() !== generic).map((p) => p.trim());
+  return [...new Set(texts)].join("; ");
 }
 
 const tokens = new Map<string, Promise<string>>();
