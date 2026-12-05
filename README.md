@@ -60,6 +60,12 @@ The OpenAPI files (`openapi.json`/`openapi.yaml`) are a preview, so they are not
 - Sibling templates name one position differently (`/authentication/flows/{flowAlias}/...` vs `/authentication/flows/{id}`); a literal value resolves to the template that has the requested method.
 - Only `/admin/realms...` paths are documented; undocumented admin endpoints (such as `/admin/serverinfo`) are not reachable.
 
+Checked end to end against throwaway `quay.io/keycloak/keycloak` containers (`start-dev`), reads and `--confirm` writes: realms, events config, clients, client scopes and protocol mappers, default client scopes, realm roles and role mappings, groups and membership, users (create with credentials, search, count, paging, password reset, logout), sessions and session stats after a real login, login and admin events, identity providers and their mappers, then deletes (a second delete is a no-op).
+
+- Keycloak 26.4: everything passes with both bearer and client-credentials auth.
+- Keycloak 26.8.2: everything passes with a bearer token, but the server answers 401 to service-account (client-credentials) tokens on every admin endpoint, and token introspection reports them inactive. The same raw REST calls show this without keycloak-axi, so it is a server-side change; use `KEYCLOAK_TOKEN` there.
+- Output shows whatever the server sent; for example `client-session-stats` counts come back as strings.
+
 ## Releases
 
 `.github/workflows/release.yml` publishes to npm when a `v<version>` tag matching `package.json` is pushed (lint, build, test, then `npm publish` with provenance via trusted publishing; no npm token is stored). One-time setup on npmjs.com: package settings -> Trusted Publisher -> GitHub Actions, repository `lucashalbert/keycloak-axi`, workflow `release.yml`. To release: bump `package.json` and `src/version.ts` (a test keeps them equal), merge, then push the tag (`v0.1.0` for the first release). PR titles and commits are checked with commitlint (Conventional Commits).
