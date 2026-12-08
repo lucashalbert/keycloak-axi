@@ -185,4 +185,3 @@ export async function homeCommand(cfg: Config): Promise<Out> {
     ],
   };
 }
-

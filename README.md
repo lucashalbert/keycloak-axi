@@ -46,7 +46,7 @@ Verbs: `get`=GET, `create`=POST, `set`=PUT, `delete`=DELETE. Writes are opt-in: 
 - Bodies: `--body <json>` or `--body @file.json`; text that is not JSON is sent as a JSON string (for endpoints that take a bare id). Scalar fields of the body's representation are flags too (`--username bob --enabled --notBefore 0`), typed from the reference and merged over `--body`. A field named like a path or query parameter is set through `--body`.
 - Output: lists default to 4 columns (id-like first); `--fields a,b|all` picks columns, `--limit N` (default 100, `0` = all) limits rows locally, `--full` disables text truncation. Lists with a documented `/count` sibling (users, groups, organizations, members) show the server-side total; page with `--first`/`--max`. An endpoint's own parameter with one of these names (`fields` on authz policies) wins.
 - `create` answers `created: <id>` from the `Location` header; deleting something already gone (HTTP 404 other than a missing realm) exits 0 as a `no-op`.
-- Unknown flags, bad values, missing required flags and unconfirmed writes exit 2 with the valid flags listed; API errors exit 1 with the server message and a hint.
+- Unknown flags list the valid flags; bad values, missing required flags and unconfirmed writes exit 2; API errors exit 1 with the server message and a hint.
 
 ## API reference
 
