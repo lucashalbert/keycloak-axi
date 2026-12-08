@@ -57,6 +57,12 @@ describe("flag validation", () => {
     expect(r.out).toContain(`--${name}`);
   });
 
+  it.each(["dry-run", "confirm", "full", "insecure"])("rejects a bad --%s boolean value", async (name) => {
+    const r = await run(["create", USERS, `--${name}=maybe`, "--confirm"], env);
+    expect(r.code).toBe(2);
+    expect(r.out).toContain(`--${name} expects a boolean`);
+  });
+
   it("fills {realm} from KEYCLOAK_REALM, flags, or the path", async () => {
     expect((await dry("get", USERS)).out).toContain("https://kc.test/admin/realms/demo/users");
     expect((await dry("get", USERS, "--realm", "r2")).out).toContain("/admin/realms/r2/users");

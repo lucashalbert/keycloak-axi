@@ -102,7 +102,7 @@ export function parseFlags(tokens: string[], specs: Record<string, FlagSpec>, bo
     if (!spec && (BOOL_FLAGS as readonly string[]).includes(name)) {
       const key = name === "dry-run" ? "dryRun" : (name as "confirm" | "full" | "insecure");
       if (inline === undefined && BOOLISH.test(tokens[i + 1] ?? "")) inline = tokens[++i];
-      control[key] = inline === undefined ? true : TRUE.test(inline);
+      control[key] = inline === undefined ? true : (coerce(name, "boolean", inline) as boolean);
       continue;
     }
     if (!spec && (VALUE_FLAGS as readonly string[]).includes(name)) {
