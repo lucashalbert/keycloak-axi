@@ -1,0 +1,53 @@
+{
+  "name": "keycloak-axi",
+  "version": "0.1.0",
+  "description": "AXI-compliant Keycloak Admin REST API CLI: token-efficient TOON output, one generic engine over the documented admin API",
+  "type": "module",
+  "license": "BSD-3-Clause",
+  "author": "Lucas Halbert",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/lucashalbert/keycloak-axi.git"
+  },
+  "keywords": [
+    "keycloak",
+    "iam",
+    "oidc",
+    "cli",
+    "agent",
+    "axi",
+    "toon"
+  ],
+  "bin": {
+    "keycloak-axi": "./dist/bin/keycloak-axi.js"
+  },
+  "files": [
+    "dist",
+    "skills/keycloak-axi"
+  ],
+  "scripts": {
+    "build": "tsc && cp src/apidoc.json dist/src/",
+    "lint": "tsc --noEmit -p test/tsconfig.json",
+    "test": "vitest run",
+    "dev": "tsx bin/keycloak-axi.ts",
+    "update-schema": "tsx scripts/update-schema.ts",
+    "build:skill": "tsx scripts/build-skill.ts",
+    "prepublishOnly": "npm run build"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "axi-sdk-js": "^0.1.14"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "tsx": "^4.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^4.0.0"
+  },
+  "publishConfig": {
+    "provenance": true,
+    "access": "public"
+  }
+}
